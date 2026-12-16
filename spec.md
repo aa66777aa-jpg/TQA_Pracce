@@ -124,7 +124,7 @@
 
 - **Repository**：https://github.com/aa66777aa-jpg/TQA_Pracce
 - **Workflow**：`.github/workflows/ci.yml`
-- **執行環境**：`ubuntu-latest` + `astral-sh/setup-uv@v5` + `uv sync --frozen`
+- **執行環境**：`ubuntu-latest` + `astral-sh/setup-uv@v10` + `uv sync --frozen`
 - **流程設計**：
   - `lint`：執行 `uv run ruff check Question_1 Question_2` 進行靜態檢查。
   - `test-q2` 與 `test-q1` 各自執行測試並上傳 `allure-results/` 與 `logs/test.log`。
