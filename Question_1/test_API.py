@@ -20,7 +20,14 @@ FACILITY_DESCRIPTION = (
         ("4 公園", 4),
         ("7 捷運站出入口及公園無障礙出入口點位資料", 7),
         ("8 友善店家", 8),
-        ("9 無障礙廁所", 9),
+        pytest.param(
+            "9 無障礙廁所",
+            9,
+            marks=pytest.mark.xfail(
+                reason="外部公開 API 目前對 facilitytype=9 回傳 204 No Content（無資料）",
+                strict=False,
+            ),
+        ),
         ("11 人行道", 11),
         ("12 標線型人行道", 12),
         ("13 行穿線", 13),
