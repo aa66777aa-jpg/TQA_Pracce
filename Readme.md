@@ -13,7 +13,7 @@
 
 ## 線上版 Allure Report
 
-https://silly-ganache-f912b0.netlify.app/
+https://aa66777aa-jpg.github.io/TQA_Pracce/
 
 ---
 
@@ -82,6 +82,7 @@ just clean   # 清除 allure-results、allure-report、logs 與快取
 2. **`test-q2`**：於 `ubuntu-latest` 執行 SQLite SQL 查詢驗證測試。
 3. **`test-q1`**：執行輪行臺北 API 正向／負向自動化測試（可在手動觸發時選擇是否跳過）。
 4. **`allure-report`**：合併兩組測試結果並產出 Allure HTML 報告，作為 Artifact（`allure-report`，保留 14 天）供於 [Actions 頁面](https://github.com/aa66777aa-jpg/TQA_Pracce/actions) 下載檢視。
+5. **`deploy-pages`**：於 `main` / `master` 分支 `push` 或手動觸發時，自動將 Allure HTML 報告部署至 [GitHub Pages](https://aa66777aa-jpg.github.io/TQA_Pracce/)。
 
 ---
 

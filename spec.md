@@ -129,3 +129,4 @@
   - `lint`：執行 `uv run ruff check Question_1 Question_2` 進行靜態檢查。
   - `test-q2` 與 `test-q1` 各自執行測試並上傳 `allure-results/` 與 `logs/test.log`。
   - `allure-report` 合併兩組結果並以 Allure CLI 產出 HTML 報告 Artifact（保留 14 天）。
+  - `deploy-pages` 於 `main` / `master` 分支 `push` 或手動觸發時，自動將 Allure HTML 報告部署至 GitHub Pages（https://aa66777aa-jpg.github.io/TQA_Pracce/）。
