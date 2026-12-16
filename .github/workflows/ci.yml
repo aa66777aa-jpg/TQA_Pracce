@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      run_api_tests:
+        description: "是否執行 Question 1 外部 API 測試"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-q2:
+    name: Question 2 (SQLite SQL Verification)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Run Question 2 tests
+        run: uv run pytest Question_2/Question_2.py
+
+      - name: Upload Question 2 Allure results & logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-q2
+          path: |
+            allure-results/
+            logs/test.log
+          if-no-files-found: ignore
+
+  test-q1:
+    name: Question 1 (WheelRoute Taipei API Tests)
+    if: github.event_name != 'workflow_dispatch' || inputs.run_api_tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Run Question 1 API tests
+        # 題目一包含負向測試（facilitytype=87 會主動 raise Exception）且依賴外部政府 API，
+        # 若希望 API 失敗直接讓 CI 紅燈，可將 continue-on-error 改為 false。
+        continue-on-error: true
+        run: uv run pytest Question_1/test_API.py
+
+      - name: Upload Question 1 Allure results & logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-q1
+          path: |
+            allure-results/
+            logs/test.log
+          if-no-files-found: ignore
+
+  allure-report:
+    name: Build Allure Report
+    needs: [test-q2, test-q1]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: downloaded-results
+          merge-multiple: false
+
+      - name: Merge Allure results
+        run: |
+          mkdir -p merged-allure-results
+          find downloaded-results -type f \( -name '*.json' -o -name '*.txt' \) -exec cp {} merged-allure-results/ \;
+
+      - name: Generate Allure HTML report
+        run: npx --yes allure-commandline generate merged-allure-results --clean -o allure-report
+
+      - name: Upload Allure HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 14

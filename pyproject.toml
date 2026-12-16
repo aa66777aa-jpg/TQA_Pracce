@@ -1,0 +1,19 @@
+[project]
+name = "tqa-practice"
+version = "0.1.0"
+description = "TQA Practice - QA Software Engineer in Test automation (WheelRoute Taipei API & SQLite SQL verification)"
+readme = "Readme.md"
+requires-python = ">=3.9"
+dependencies = [
+    "allure-pytest>=2.13.5",
+    "pytest>=8.3.0",
+    "requests>=2.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.0",
+]
+
+[tool.uv]
+package = false
