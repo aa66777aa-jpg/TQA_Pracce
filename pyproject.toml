@@ -3,7 +3,8 @@ name = "tqa-practice"
 version = "0.1.0"
 description = "TQA Practice - QA Software Engineer in Test automation (WheelRoute Taipei API & SQLite SQL verification)"
 readme = "Readme.md"
-requires-python = ">=3.9"
+license = { text = "MIT" }
+requires-python = ">=3.10"
 dependencies = [
     "allure-pytest>=2.13.5",
     "pytest>=8.3.0",
@@ -15,5 +16,24 @@ dev = [
     "ruff>=0.8.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/aa66777aa-jpg/TQA_Pracce"
+Repository = "https://github.com/aa66777aa-jpg/TQA_Pracce"
+Issues = "https://github.com/aa66777aa-jpg/TQA_Pracce/issues"
+
 [tool.uv]
 package = false
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "LOG", "BLE", "TRY"]
+ignore = [
+    "E501",  # 允許中文描述與 SQL 字串超過行長限制
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["Modules", "Question_1", "Question_2"]
+force-sort-within-sections = true

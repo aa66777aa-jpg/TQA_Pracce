@@ -28,13 +28,13 @@
 
 - **API Endpoint**：`GET https://wheelroute.gov.taipei/wheelrouteApi/api/facility/Get/{facilitytype}`
 - **實作檔案**：
-  - `Question_1/Modules.py`：封裝 API 呼叫與 Schema 斷言邏輯（`Get_facilitytype`）
-  - `Question_1/test_API.py`：透過 `@pytest.mark.parametrize` 驅動各類別測試（`test_Run`）
+  - `Question_1/Modules.py`：封裝 API 呼叫、Schema 斷言（`get_facilitytype`）與負向情境驗證（`verify_invalid_facilitytype`）
+  - `Question_1/test_API.py`：透過 `@pytest.mark.parametrize` 分別驅動正向測試（`test_valid_facilitytype`）與負向測試（`test_invalid_facilitytype`）
 
 ### 2.2 測試需求
 
-1. **狀態碼測試**：驗證 HTTP 回應狀態碼符合預期（預設 `200 OK`）。
-2. **回應時間限制**：單次請求設定 `timeout=2` 秒，確保 API 在合理時間內回應。
+1. **狀態碼測試**：驗證正向請求 HTTP 回應狀態碼符合預期（預設 `200 OK`），負向請求回傳無資料或錯誤狀態碼（`204` / `400` / `404`）。
+2. **回應時間限制與 SSL**：預設 `timeout=10` 秒（可透過環境變數 `WHEELROUTE_TIMEOUT` 覆寫），並啟用標準 SSL 憑證驗證。
 3. **資料模式驗證（Schema Validation）**：針對回傳 JSON 陣列的**第一筆資料（`response.json()[0]`）**驗證欄位存在性與型態：
    - 通用欄位：`kind` (`str`)、`kname` (`str`)
    - 座標 / 位置欄位：
@@ -42,10 +42,10 @@
      - 其他 `facilitytype`：`lon` (`str`)、`lat` (`str`)、`X` (`str`)、`Y` (`str`)
    - 寬度 / 坡度欄位：
      - 當 `facilitytype == 15`：`width is None`、`slope is None`
-     - 其他 `facilitytype`：`width` (`float`)、`slope` (`float`)
+     - 其他 `facilitytype`：`width` (`int | float`)、`slope` (`int | float`)
 4. **正向與負向情境測試**：
    - 正向情境：涵蓋以下 14 種有效設施類別。
-   - 負向情境：使用無效 `facilitytype`（如 `87`），驗證系統對無效參數的處理。
+   - 負向情境：使用無效 `facilitytype`（`87`、`-1`、`'invalid'`），驗證系統正確回傳 `204`（空主體）或 `4xx` 而非誤回 `200` 資料。
 
 ### 2.3 參數化測試矩陣
 
@@ -65,7 +65,9 @@
 | `16` | 16 路邊停車格 | 正向 |
 | `18` | 18 公車站 | 正向 |
 | `20` | 20 捷運站 | 正向 |
-| `87` | 模擬無效的參數或請求，驗證系統是否能夠正確處理錯誤 | 負向 |
+| `87` | 無效數值代號（87） | 負向 |
+| `-1` | 負數代號（-1） | 負向 |
+| `invalid` | 非數值字串參數（invalid） | 負向 |
 
 ---
 
@@ -115,3 +117,15 @@
 - **Allure 報告**：
   - 每次執行測試會清除並重新輸出原始結果至 `allure-results/`。
   - 透過 `just report-gen` 產生靜態報告至 `allure-report/`，透過 `just report-open` 開啟瀏覽。
+
+---
+
+## 5. CI/CD 規格（GitHub Actions）
+
+- **Repository**：https://github.com/aa66777aa-jpg/TQA_Pracce
+- **Workflow**：`.github/workflows/ci.yml`
+- **執行環境**：`ubuntu-latest` + `astral-sh/setup-uv@v5` + `uv sync --frozen`
+- **流程設計**：
+  - `lint`：執行 `uv run ruff check Question_1 Question_2` 進行靜態檢查。
+  - `test-q2` 與 `test-q1` 各自執行測試並上傳 `allure-results/` 與 `logs/test.log`。
+  - `allure-report` 合併兩組結果並以 Allure CLI 產出 HTML 報告 Artifact（保留 14 天）。

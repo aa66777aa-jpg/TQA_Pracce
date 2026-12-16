@@ -1,5 +1,7 @@
 # TQA Practice
 
+[![CI](https://github.com/aa66777aa-jpg/TQA_Pracce/actions/workflows/ci.yml/badge.svg)](https://github.com/aa66777aa-jpg/TQA_Pracce/actions/workflows/ci.yml)
+
 軟體測試開發工程師（QA Software Engineer in Test）實作練習專案，包含：
 
 - **Question 1**：輪行臺北設施開放 API 自動化測試（`pytest` + `requests` + `Allure`）
@@ -25,9 +27,11 @@ https://silly-ganache-f912b0.netlify.app/
 
 ## 快速開始
 
-### 1. 安裝並同步虛擬環境
+### 1. 取得專案並同步虛擬環境
 
 ```bash
+git clone https://github.com/aa66777aa-jpg/TQA_Pracce.git
+cd TQA_Pracce
 just sync
 # 或直接使用 uv
 uv sync
@@ -70,10 +74,24 @@ just clean   # 清除 allure-results、allure-report、logs 與快取
 
 ---
 
+## CI/CD（GitHub Actions）
+
+本專案透過 [.github/workflows/ci.yml](./.github/workflows/ci.yml) 在每次 `push` / `pull_request`（或手動 `workflow_dispatch`）時自動執行：
+
+1. **`lint`**：執行 `uv run ruff check Question_1 Question_2` 靜態程式碼檢查。
+2. **`test-q2`**：於 `ubuntu-latest` 執行 SQLite SQL 查詢驗證測試。
+3. **`test-q1`**：執行輪行臺北 API 正向／負向自動化測試（可在手動觸發時選擇是否跳過）。
+4. **`allure-report`**：合併兩組測試結果並產出 Allure HTML 報告，作為 Artifact（`allure-report`，保留 14 天）供於 [Actions 頁面](https://github.com/aa66777aa-jpg/TQA_Pracce/actions) 下載檢視。
+
+---
+
 ## 專案結構
 
 ```text
 TQA_Pracce/
+├── .github/
+│   └── workflows/
+│       └── ci.yml         # GitHub Actions CI 與 Allure 報告流程
 ├── pyproject.toml         # uv 專案與相依套件設定
 ├── uv.lock                # uv 套件鎖定檔
 ├── .python-version        # 專案指定 Python 版本
@@ -82,6 +100,7 @@ TQA_Pracce/
 ├── Readme.md              # 專案說明文件
 ├── spec.md                # 技術與測試規格書
 ├── AGENTS.md              # AI Agent 協作開發指南
+├── LICENSE                # MIT 授權條款
 ├── Question_1/
 │   ├── Modules.py         # 輪行臺北 API 請求與 Schema 斷言模組
 │   └── test_API.py        # 參數化 API 測試腳本

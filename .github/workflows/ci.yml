@@ -21,6 +21,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint (Ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Run Ruff lint check
+        run: uv run ruff check Question_1 Question_2
+
   test-q2:
     name: Question 2 (SQLite SQL Verification)
     runs-on: ubuntu-latest
@@ -66,9 +84,11 @@ jobs:
         run: uv sync --frozen
 
       - name: Run Question 1 API tests
-        # 題目一包含負向測試（facilitytype=87 會主動 raise Exception）且依賴外部政府 API，
-        # 若希望 API 失敗直接讓 CI 紅燈，可將 continue-on-error 改為 false。
+        # 外部政府公開 API 資料可能變動（例如 facilitytype=9 目前回傳 204），
+        # 預設不阻擋整體 CI，詳細失敗原因會完整記錄在 Allure Report Artifact 中。
         continue-on-error: true
+        env:
+          WHEELROUTE_TIMEOUT: "15"
         run: uv run pytest Question_1/test_API.py
 
       - name: Upload Question 1 Allure results & logs

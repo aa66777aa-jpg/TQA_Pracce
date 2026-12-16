@@ -9,8 +9,8 @@
 ## 環境與工具規則
 
 - **套件管理**：一律使用 `uv`（`uv sync`、`uv add`、`uv run ...`），不要使用全域 `pip` 或直接呼叫系統 `python`。
-- **任務指令**：優先使用 `justfile` 定義的指令，並一律在**專案根目錄**執行（`Question_2/Question_2.py` 以相對路徑 `.\Question_2\Question_2.db` 連線資料庫）。
-- **Python 版本**：以 `.python-version` 與 `pyproject.toml`（`requires-python = ">=3.9"`）為準。
+- **任務指令**：優先使用 `justfile` 定義的指令，並一律在**專案根目錄**執行，確保 `pytest.ini`、`logs/test.log` 與 `allure-results/` 路徑一致（`Question_2/Question_2.py` 已改用 `Path(__file__).resolve().parent / 'Question_2.db'` 支援跨平台執行）。
+- **Python 版本**：以 `.python-version` 與 `pyproject.toml`（`requires-python = ">=3.10"`）為準。
 
 ## 常用指令
 
